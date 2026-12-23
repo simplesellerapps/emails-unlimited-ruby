@@ -7,8 +7,8 @@ module EmailsUnlimited
     end
 
     def upsert(email:, first_name: nil, last_name: nil, country: nil, tags: nil,
-               signup_source: nil, email_consent_status: nil, idempotency_key: nil)
-      fields = { email:, first_name:, last_name:, country:, tags:, signup_source:, email_consent_status: }
+               signup_source: nil, email_consent_status: nil, properties: nil, idempotency_key: nil)
+      fields = { email:, first_name:, last_name:, country:, tags:, signup_source:, email_consent_status:, properties: }
       @client.call("contacts.create", fields.compact, idempotency_key:)
     end
 

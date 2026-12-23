@@ -53,7 +53,12 @@ module EmailsUnlimited
       request["Api-Version"] = API_VERSION
       request["User-Agent"] = "platform-ruby/#{VERSION} (#{RUBY_ENGINE} #{RUBY_VERSION})"
       request["Accept"] = "application/json, application/problem+json"
-      execute(request, operation)
+      result = execute(request, operation)
+      if operation == "contacts.create" && fields.key?("properties") &&
+         !(result.is_a?(Hash) && result["properties"].is_a?(Hash))
+        raise InvalidResponseError.new("Server did not return contact properties", idempotency_key: request["Idempotency-Key"])
+      end
+      result
     end
 
     private

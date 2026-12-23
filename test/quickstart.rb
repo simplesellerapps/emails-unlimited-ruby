@@ -18,7 +18,8 @@ Timeout.timeout(15) do
         headers[name.downcase] = value.strip
       end
       body = JSON.parse(socket.read(Integer(headers.fetch("content-length"))))
-      response = JSON.generate(ok: true, operation: "contacts.create", data: { id: "ct_demo", sendable: false })
+      response = JSON.generate(ok: true, operation: "contacts.create",
+                               data: { id: "ct_demo", sendable: false, properties: body["properties"] })
       socket.write("HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: #{response.bytesize}\r\nConnection: close\r\n\r\n#{response}")
       [request_line, headers, body]
     ensure
@@ -34,6 +35,7 @@ Timeout.timeout(15) do
   raise "Missing write key" if headers["idempotency-key"].to_s.empty?
   raise "Missing API version" unless headers["api-version"] == EmailsUnlimited::API_VERSION
   raise "Wrong request body" unless contact["email"] == "robin@example.org" && !contact.key?("email_consent_status")
+  raise "Missing custom fields" unless contact.dig("properties", "loyalty_points") == 150
 end
 
 puts "Ruby #{RUBY_VERSION} installed gem quickstart passed"
